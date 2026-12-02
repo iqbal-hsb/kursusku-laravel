@@ -40,7 +40,6 @@
         </div>
     </form>
 
-    {{-- AREA HASIL (DIPANGGIL DARI PARTIAL) --}}
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-0">
             @include('courses._results')
@@ -48,68 +47,27 @@
     </div>
 </div>
 
-{{-- SCRIPT JQUERY & AJAX --}}
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
-    // 1. Cek apakah jQuery termuat
-    if (typeof jQuery == 'undefined') {
-        alert('GAGAL: jQuery tidak termuat!');
-    } else {
-        console.log('SUKSES: jQuery termuat.');
-    }
-
     $(document).ready(function() {
-        // 2. Paksa munculkan alert saat halaman siap
-        alert('Script jalan!'); 
-        console.log('SUKSES: Script Ajax berjalan.');
-
         let searchTimer;
-
         function loadCourses(url = '{{ route('courses.index') }}') {
             const q = $('#live-search').val();
             const status = $('#status-filter').val();
-            
-            console.log('Mengirim request Ajax: q=' + q + ', status=' + status);
-
             $('#course-results').css('opacity', '0.5');
-
             $.get(url, { q: q, status: status, partial: 1 })
-                .done(function (html) {
-                    console.log('SUKSES: Response diterima.');
-                    $('#course-results').replaceWith(html);
-                })
-                .fail(function () {
-                    console.error('GAGAL: Request Ajax gagal.');
-                })
-                .always(function() {
-                    $('#course-results').css('opacity', '1');
-                });
+                .done(function (html) { $('#course-results').replaceWith(html); })
+                .always(function() { $('#course-results').css('opacity', '1'); });
         }
-
-        // Debounce 300ms
         $('#live-search').on('input', function () {
-            console.log('Mengetik: ' + $(this).val());
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(function () {
-                loadCourses();
-            }, 300);
+            searchTimer = setTimeout(function () { loadCourses(); }, 300);
         });
-
-        // Filter status
-        $('#status-filter').on('change', function () {
-            console.log('Filter diganti: ' + $(this).val());
-            loadCourses();
-        });
-
-        // Pagination Ajax
+        $('#status-filter').on('change', function () { loadCourses(); });
         $(document).on('click', '#course-results .pagination a', function (e) {
             e.preventDefault();
-            const url = $(this).attr('href');
-            console.log('Klik pagination: ' + url);
-            loadCourses(url);
+            loadCourses($(this).attr('href'));
         });
-
-        // Cegah form submit reload
         $('#filter-form').on('submit', function(e) {
             e.preventDefault();
             loadCourses();

@@ -1,56 +1,49 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-use App\Models\Course;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PublicRegistrationController;
+use App\Http\Controllers\UserController;
 
 // =====================================================================
 // ROUTE PUBLIK (Bisa diakses tanpa login)
 // =====================================================================
-
-// 1. Route Home (Menampilkan Beranda & Katalog)
 Route::get('/', function () {
-    $courses = Course::all(); 
+    $courses = \App\Models\Course::all(); 
     return view('home', compact('courses'));
 })->name('home');
 
-// 2. Route JSON Ketersediaan Kursi (Ajax)
-Route::get('/courses/{course}/availability', function (int $course) {
-    $courseData = Course::findOrFail($course);
-    return response()->json([
-        'course' => $courseData->name,
-        'remaining' => $courseData->quota 
-    ]);
-})->name('courses.availability');
+// Registrasi Publik (Visitor)
+Route::get('/daftar-kursus', [PublicRegistrationController::class, 'create'])->name('public.register');
+Route::post('/daftar-kursus', [PublicRegistrationController::class, 'store'])->name('public.register.store');
 
-// 3. Route Autentikasi (Login, Logout, Lupa Password)
+// Autentikasi
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
-Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
-
 
 // =====================================================================
 // ROUTE TERPROTEKSI (Wajib Login)
 // =====================================================================
 Route::middleware('auth')->group(function () {
-
-    // A. Admin Dashboard & Profil
-    Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
-    Route::get('/admin/profile', [AdminController::class, 'profile'])->name('admin.profile');
     
-    // Route untuk memproses simpan perubahan profil
-    Route::put('/admin/profile', [AdminController::class, 'updateProfile'])->name('admin.profile.update');
+    // Dashboard & Profil
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin/profile', [AdminController::class, 'profile'])->name('profile');
+    Route::put('/admin/profile', [AdminController::class, 'updateProfile'])->name('admin.profile.update'); // <-- Route Update Profil
+    
+    // CRUD Kursus (Operator bisa Create/Edit, Admin bisa Hapus)
+    Route::resource('courses', CourseController::class)->except(['destroy']);
+    Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->middleware('role:admin')->name('courses.destroy');
 
-    // B. CRUD Kursus
-    Route::resource('courses', CourseController::class);
-
-    // C. Relasi Pendaftaran
+    // Enrollment (Pendaftaran oleh Admin/Operator)
     Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
 
+    // Khusus Admin (Kelola Akun)
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('users', UserController::class);
+    });
 });

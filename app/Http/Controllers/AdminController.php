@@ -3,19 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use App\Models\Course;
 use App\Models\Participant;
 use App\Models\Enrollment;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
     public function index()
     {
-        $totalCourses = class_exists('App\Models\Course') ? Course::count() : 0;
-        $totalParticipants = class_exists('App\Models\Participant') ? Participant::count() : 0;
-        $totalEnrollments = class_exists('App\Models\Enrollment') ? Enrollment::count() : 0;
+        $totalCourses = Course::count();
+        $totalParticipants = Participant::count();
+        $totalEnrollments = Enrollment::count();
 
         return view('admin.dashboard', compact('totalCourses', 'totalParticipants', 'totalEnrollments'));
     }
@@ -27,29 +27,30 @@ class AdminController extends Controller
 
     public function updateProfile(Request $request)
     {
-        // 1. Validasi Input
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . Auth::id(),
-            'password' => 'nullable|string|min:8|confirmed', 
-        ]);
-
-        // 2. Ambil data user yang sedang login
+        /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        // 3. Update Nama dan Email
-        $user->name = $request->name;
-        $user->email = $request->email;
+        // Validasi input
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email,' . $user->id, // Abaikan email milik sendiri
+            'password' => 'nullable|min:6|confirmed', // confirmed = harus ada input password_confirmation
+        ], [
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
+        ]);
 
-        // 4. Update Password (Hanya jika kolom password diisi)
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
+        // Update Nama & Email
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+
+        // Update Password (hanya jika diisi)
+        if (!empty($data['password'])) {
+            $user->password = Hash::make($data['password']);
         }
 
-        // 5. Simpan ke Database
         $user->save();
 
-        // 6. Redirect kembali dengan pesan sukses
-        return redirect()->route('admin.profile')->with('success', 'Profil berhasil diperbarui!');
+        return back()->with('success', 'Profil dan password berhasil diperbarui!');
     }
 }

@@ -1,6 +1,6 @@
 <div id="course-results">
     <div class="table-responsive">
-        <table class="table table-hover mb-0">
+        <table class="table table-hover mb-0 align-middle">
             <thead class="bg-primary text-white">
                 <tr>
                     <th class="py-3 px-4">Kode</th>
@@ -33,11 +33,16 @@
                             <div class="d-flex gap-1 justify-content-center">
                                 <a href="<?php echo e(route('courses.show', $course)); ?>" class="btn btn-sm btn-outline-primary">Detail</a>
                                 <a href="<?php echo e(route('courses.edit', $course)); ?>" class="btn btn-sm btn-outline-warning text-dark">Edit</a>
-                                <form method="POST" action="<?php echo e(route('courses.destroy', $course)); ?>" onsubmit="return confirm('Hapus kursus ini?')" class="d-inline">
-                                    <?php echo csrf_field(); ?>
-                                    <?php echo method_field('DELETE'); ?>
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                </form>
+                                
+                                
+                                <?php if(Auth::user()->role === 'admin'): ?>
+                                    <form method="POST" action="<?php echo e(route('courses.destroy', $course)); ?>" onsubmit="return confirm('Hapus kursus ini?')" class="d-inline">
+                                        <?php echo csrf_field(); ?>
+                                        <?php echo method_field('DELETE'); ?>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                    </form>
+                                <?php endif; ?>
+                                
                             </div>
                         </td>
                     </tr>
@@ -52,7 +57,6 @@
         </table>
     </div>
 
-    
     <div class="d-flex justify-content-between align-items-center mt-4 px-3 pb-3">
         <div class="text-muted small">
             Menampilkan <?php echo e($courses->firstItem() ?? 0); ?> sampai <?php echo e($courses->lastItem() ?? 0); ?> dari <?php echo e($courses->total()); ?> hasil

@@ -1,164 +1,89 @@
 
 
-<?php $__env->startSection('title', 'Profil Administrator - KursusKu'); ?>
+<?php $__env->startSection('title', 'Profil Saya'); ?>
 
 <?php $__env->startSection('content'); ?>
-<div class="container py-4">
-    
-    
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Profil Saya</h2>
-            <p class="text-secondary mb-0">Kelola informasi akun dan data diri Anda.</p>
-        </div>
-        <a href="<?php echo e(route('admin.dashboard')); ?>" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
-        </a>
-    </div>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                
+                
+                <div class="card-body p-4 text-center border-bottom">
+                    <div class="mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center" style="width: 80px; height: 80px; font-size: 32px;">
+                            <?php echo e(substr(Auth::user()->name, 0, 1)); ?>
 
-    <div class="row g-4">
-        
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 text-center">
-                <div class="card-body p-5">
-                    
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
-                         style="width: 100px; height: 100px;">
-                        <i class="bi bi-person-fill" style="font-size: 3rem;"></i>
-                    </div>
-                    
-                    <h4 class="fw-bold mb-1"><?php echo e(Auth::user()->name); ?></h4>
-                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill mb-3">
-                        Administrator
-                    </span>
-                    
-                    <hr class="my-4 text-muted">
-                    
-                    <div class="text-start small">
-                        <div class="d-flex align-items-center mb-3">
-                            <i class="bi bi-envelope text-secondary me-3 fs-5"></i>
-                            <div>
-                                <span class="text-secondary d-block">Email</span>
-                                <span class="fw-semibold"><?php echo e(Auth::user()->email); ?></span>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-calendar-check text-secondary me-3 fs-5"></i>
-                            <div>
-                                <span class="text-secondary d-block">Bergabung Sejak</span>
-                                <span class="fw-semibold"><?php echo e(Auth::user()->created_at->format('d F Y')); ?></span>
-                            </div>
                         </div>
                     </div>
+                    <h4 class="fw-bold"><?php echo e(Auth::user()->name); ?></h4>
+                    <p class="text-muted mb-1"><?php echo e(Auth::user()->email); ?></p>
+                    <span class="badge bg-secondary"><?php echo e(ucfirst(Auth::user()->role)); ?></span>
                 </div>
-            </div>
-        </div>
 
-        
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
-                    <h5 class="fw-bold mb-0">Informasi Akun</h5>
-                </div>
+                
                 <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Informasi Akun</h5>
+
                     
+                    <?php if(session('success')): ?>
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <?php echo e(session('success')); ?>
+
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <?php endif; ?>
+
                     
+                    <?php if($errors->any()): ?>
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <li><?php echo e($error); ?></li>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </ul>
+                        </div>
+                    <?php endif; ?>
+
                     <form action="<?php echo e(route('admin.profile.update')); ?>" method="POST">
                         <?php echo csrf_field(); ?>
                         <?php echo method_field('PUT'); ?>
 
-                        <div class="row g-3">
-                            
-                            <div class="col-md-6">
-                                <label for="name" class="form-label fw-semibold text-secondary">Nama Lengkap</label>
-                                <input type="text" class="form-control form-control-lg bg-light <?php $__errorArgs = ['name'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" 
-                                       id="name" name="name" value="<?php echo e(old('name', Auth::user()->name)); ?>" required>
-                                <?php $__errorArgs = ['name'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <div class="invalid-feedback"><?php echo e($message); ?></div>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Lengkap</label>
+                            <input type="text" name="name" value="<?php echo e(old('name', Auth::user()->name)); ?>" class="form-control" required>
+                        </div>
 
-                            
-                            <div class="col-md-6">
-                                <label for="email" class="form-label fw-semibold text-secondary">Alamat Email</label>
-                                <input type="email" class="form-control form-control-lg bg-light <?php $__errorArgs = ['email'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" 
-                                       id="email" name="email" value="<?php echo e(old('email', Auth::user()->email)); ?>" required>
-                                <?php $__errorArgs = ['email'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <div class="invalid-feedback"><?php echo e($message); ?></div>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email" value="<?php echo e(old('email', Auth::user()->email)); ?>" class="form-control" required>
+                        </div>
 
-                            
-                            <div class="col-12 mt-4">
-                                <label for="password" class="form-label fw-semibold text-secondary">Password Baru (Opsional)</label>
-                                <input type="password" class="form-control form-control-lg bg-light <?php $__errorArgs = ['password'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" 
-                                       id="password" name="password" placeholder="Kosongkan jika tidak ingin mengubah password">
-                                <?php $__errorArgs = ['password'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <div class="invalid-feedback"><?php echo e($message); ?></div>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                                <div class="form-text text-muted small mt-1">
-                                    Minimal 8 karakter. Biarkan kosong jika tidak ada perubahan.
-                                </div>
-                            </div>
-                            
-                            
-                            <div class="col-12 mt-3">
-                                <label for="password_confirmation" class="form-label fw-semibold text-secondary">Konfirmasi Password Baru</label>
-                                <input type="password" class="form-control form-control-lg bg-light" 
-                                       id="password_confirmation" name="password_confirmation" placeholder="Ulangi password baru">
-                            </div>
+                        <hr class="my-4">
+                        <h6 class="fw-bold text-muted mb-3">Ganti Password (Opsional)</h6>
 
-                            <div class="col-12 mt-4">
-                                <button type="submit" class="btn btn-primary btn-lg px-4 shadow-sm">
-                                    <i class="bi bi-save me-2"></i> Simpan Perubahan
-                                </button>
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Password Baru</label>
+                            <input type="password" name="password" class="form-control" placeholder="Biarkan kosong jika tidak ingin ganti password">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Konfirmasi Password Baru</label>
+                            <input type="password" name="password_confirmation" class="form-control" placeholder="Ketik ulang password baru">
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold">Simpan Perubahan</button>
                         </div>
                     </form>
-
+                    
+                    
+                    <form method="POST" action="<?php echo e(route('logout')); ?>" class="mt-3">
+                        <?php echo csrf_field(); ?>
+                        <button type="submit" class="btn btn-outline-danger w-100 fw-bold">Logout</button>
+                    </form>
                 </div>
+
             </div>
         </div>
     </div>
